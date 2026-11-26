@@ -737,7 +737,8 @@
   if (!SECS.some((s) => s[0] === prefs.sec)) prefs.sec = "listening";
 
   var all = [], order = [], cur = 0, revealed = false, quiz = null;
-  var openPop = null, builtList = false, listQuery = "", delArm = -1, resetArmed = false, toastTimer = null;
+  var openPop = null, builtList = false, listQuery = "", delArm = -1, resetArmed = false, toastTimer = null, quizTimer = null;
+  const clearQuizTimer = () => { if (quizTimer) { clearTimeout(quizTimer); quizTimer = null; } };
 
   const savePrefs = () => store.set("lc_prefs", prefs);
   const saveStatus = () => store.set("lc_status", marks);
@@ -894,6 +895,7 @@
     return { w: w, prompt: rev ? w.uz : w.en, correct: correct, opts: shuffled(opts) };
   }
   function startQuiz(scope) {
+    clearQuizTimer();
     const pool = scope === "mixed" ? all : inSec(prefs.sec);
     if (!pool.length || all.length < 2) return;
     quiz = { scope: scope, qs: shuffled(pool).map(buildQ), i: 0, score: 0, wrong: [], picked: null };
@@ -921,6 +923,7 @@
       return;
     }
     const q = quiz.qs[quiz.i], answered = quiz.picked !== null, last = quiz.i === quiz.qs.length - 1;
+    const pickedRight = answered && q.opts[quiz.picked] === q.correct;
     m.innerHTML = '<div class="qtop"><span>Savol ' + (quiz.i + 1) + " / " + quiz.qs.length + "</span><span>To'g'ri: " + quiz.score + "</span></div>" +
       '<div class="qcard"><div class="tag">' + (prefs.reverse ? "O'zbekcha" : "English") + " · " + esc(secName(q.w.sec)) + '</div><div class="word">' + esc(q.prompt) + "</div></div>" +
       '<div class="opts">' + q.opts.map((o, i) => {
@@ -928,15 +931,26 @@
         if (answered) { if (o === q.correct) cls += " right"; else if (i === quiz.picked) cls += " wrong"; }
         return '<button class="' + cls + '" data-act="opt" data-v="' + i + '"' + (answered ? " disabled" : "") + ">" + esc(o) + "</button>";
       }).join("") + "</div>" +
-      (answered ? (q.w.eg ? '<p class="qnote">' + esc(q.w.eg) + "</p>" : "") + '<button class="btn-main" data-act="qnext">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>" : "");
+      (answered && !pickedRight ? (q.w.eg ? '<p class="qnote">' + esc(q.w.eg) + "</p>" : "") + '<button class="btn-main" data-act="qnext">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>" : "");
   }
   function answer(i) {
     if (!quiz || quiz.picked !== null) return;
-    const q = quiz.qs[quiz.i];
+    clearQuizTimer();
+    const idx = quiz.i, q = quiz.qs[idx], right = q.opts[i] === q.correct;
     quiz.picked = i;
-    if (q.opts[i] === q.correct) quiz.score++;
-    else { quiz.wrong.push(q.w); marks[keyOf(q.w)] = "learn"; saveStatus(); }
+    if (right) {
+      quiz.score++;
+    } else {
+      quiz.wrong.push(q.w); marks[keyOf(q.w)] = "learn"; saveStatus();
+    }
     renderHeader(); renderSections(); renderQuiz();
+    if (right) {
+      quizTimer = setTimeout(() => {
+        quizTimer = null;
+        if (!quiz || quiz.i !== idx || prefs.tab !== "test") return;
+        quiz.i++; quiz.picked = null; renderQuiz();
+      }, 450);
+    }
   }
 
   /* ---------- main render ---------- */
@@ -976,9 +990,9 @@
     const d = t.dataset;
     switch (d.act) {
       case "sec":
-        prefs.sec = d.v; prefs.sub = "all"; quiz = null; savePrefs(); closePops(); rebuildOrder(); renderAll(); break;
+        clearQuizTimer(); prefs.sec = d.v; prefs.sub = "all"; quiz = null; savePrefs(); closePops(); rebuildOrder(); renderAll(); break;
       case "tab": {
-        const key = curKey(); prefs.tab = d.v; savePrefs(); closePops();
+        clearQuizTimer(); const key = curKey(); prefs.tab = d.v; savePrefs(); closePops();
         if (d.v === "cards") rebuildOrder(key);
         renderAll(); break;
       }
@@ -988,10 +1002,10 @@
       case "clearfil": prefs.filter = "all"; prefs.sub = "all"; savePrefs(); rebuildOrder(); renderAll(); break;
       case "menu":
         if (d.v === "shuffle") { prefs.shuffle = !prefs.shuffle; savePrefs(); rebuildOrder(curKey()); renderAll(); }
-        else if (d.v === "reverse") { prefs.reverse = !prefs.reverse; savePrefs(); quiz = null; revealed = false; renderAll(); }
+        else if (d.v === "reverse") { clearQuizTimer(); prefs.reverse = !prefs.reverse; savePrefs(); quiz = null; revealed = false; renderAll(); }
         else if (d.v === "reset") {
           if (!resetArmed) { resetArmed = true; syncPops(); setTimeout(() => { resetArmed = false; if (openPop === "menu") syncPops(); }, 3000); break; }
-          resetArmed = false; marks = {}; saveStatus(); quiz = null; closePops(); rebuildOrder(); renderAll(); toast("Natijalar tozalandi");
+          clearQuizTimer(); resetArmed = false; marks = {}; saveStatus(); quiz = null; closePops(); rebuildOrder(); renderAll(); toast("Natijalar tozalandi");
         }
         break;
       case "reveal": revealed = !revealed; renderCard(); break;
@@ -1011,13 +1025,13 @@
       case "del": {
         const i = +d.i;
         if (delArm !== i) { delArm = i; renderRows(); setTimeout(() => { if (delArm === i) { delArm = -1; if (prefs.tab === "list" && builtList) renderRows(); } }, 3000); break; }
-        delArm = -1; custom.splice(i, 1); store.set("lc_custom", custom); rebuildAll(); quiz = null; rebuildOrder(); renderAll(); break;
+        clearQuizTimer(); delArm = -1; custom.splice(i, 1); store.set("lc_custom", custom); rebuildAll(); quiz = null; rebuildOrder(); renderAll(); break;
       }
       case "start": startQuiz(d.v); break;
       case "opt": answer(+d.v); break;
-      case "qnext": quiz.i++; quiz.picked = null; renderQuiz(); break;
+      case "qnext": clearQuizTimer(); quiz.i++; quiz.picked = null; renderQuiz(); break;
       case "qagain": startQuiz(quiz ? quiz.scope : "section"); break;
-      case "qback": quiz = null; prefs.tab = "cards"; savePrefs(); rebuildOrder(); renderAll(); break;
+      case "qback": clearQuizTimer(); quiz = null; prefs.tab = "cards"; savePrefs(); rebuildOrder(); renderAll(); break;
       case "add": openAdd(); break;
       case "cancel": closeAdd(); break;
     }
@@ -1035,7 +1049,7 @@
     custom.push([en, uz, sec, sub, $("fEg").value.trim(), ipa]);
     store.set("lc_custom", custom); rebuildAll();
     $("addForm").reset();
-    prefs.sec = sec; prefs.sub = "all"; prefs.filter = "all"; prefs.tab = "cards"; quiz = null; savePrefs();
+    clearQuizTimer(); prefs.sec = sec; prefs.sub = "all"; prefs.filter = "all"; prefs.tab = "cards"; quiz = null; savePrefs();
     $("addOverlay").hidden = true;
     rebuildOrder(en.toLowerCase()); renderAll(); toast("Qo'shildi");
   });
