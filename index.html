@@ -3,461 +3,503 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EEF1F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1720" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1A1A26" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F4FA" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IELTS Words">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  body { margin: 0; }
-  [hidden] { display: none !important; }
-</style>
 <title>IELTS Words</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-  /* Layout: one centered column, phone-first. Four section tabs on top, then a cards/test switch. */
+  /* Layout: one centered column. Header, section tabs, progress line, Kartalar/Ro'yxat/Test tabs with Filtr, then the view. */
   :root {
-    --bg: #EEF1F5;
-    --surface: #FFFFFF;
-    --fg: #14202B;
-    --muted: #5B6B7A;
-    --line: #D3DAE2;
-    --accent: #2447F5;
-    --accent-fg: #FFFFFF;
-    --accent-soft: #E1E7FF;
-    --good: #12805C;
-    --good-soft: #D8F1E7;
-    --warn: #B4540A;
-    --warn-soft: #FBE6D2;
-    --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --bg: #1A1A26;
+    --surface: #232330;
+    --surface-2: #2D2D3C;
+    --fg: #E7E9F6;
+    --title: #BCC4F8;
+    --muted: #9496AE;
+    --line: #34344A;
+    --accent: #8AA0FF;
+    --accent-fg: #12122A;
+    --accent-soft: #2A3158;
+    --good: #7FCB6B;
+    --on-good: #10260F;
+    --good-soft: #1F3322;
+    --warn: #F0A25E;
+    --warn-soft: #3D2A17;
+    --star: #F5C451;
+    --shadow: 0 10px 28px rgba(0, 0, 0, .45);
+    --scrim: rgba(6, 6, 14, .62);
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+    color-scheme: dark;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0F1720; --surface: #182330; --fg: #E8EEF4; --muted: #94A5B5; --line: #2A3947;
-      --accent: #7C93FF; --accent-fg: #0F1720; --accent-soft: #23305E;
-      --good: #4FD1A1; --good-soft: #143A2E; --warn: #F0A25E; --warn-soft: #3D2A17;
-      color-scheme: dark;
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F3F4FA; --surface: #FFFFFF; --surface-2: #E6E9FA; --fg: #1A1C2E; --title: #3A49B5; --muted: #626880; --line: #D8DBEB;
+      --accent: #3D55F0; --accent-fg: #FFFFFF; --accent-soft: #E1E6FF;
+      --good: #2E8B3E; --on-good: #FFFFFF; --good-soft: #DDF1DF; --warn: #B4540A; --warn-soft: #FBE6D2; --star: #D99A00;
+      --shadow: 0 10px 28px rgba(30, 34, 80, .18); --scrim: rgba(20, 22, 50, .4);
+      color-scheme: light;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #0F1720; --surface: #182330; --fg: #E8EEF4; --muted: #94A5B5; --line: #2A3947;
-    --accent: #7C93FF; --accent-fg: #0F1720; --accent-soft: #23305E;
-    --good: #4FD1A1; --good-soft: #143A2E; --warn: #F0A25E; --warn-soft: #3D2A17;
-    color-scheme: dark;
-  }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
-    background: var(--bg); color: var(--fg);
+    margin: 0; background: var(--bg); color: var(--fg);
     font-family: var(--font-body); font-size: 15px; line-height: 1.5;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-block: 20px 40px;
+    padding-block: 16px 40px;
+    -webkit-tap-highlight-color: transparent;
   }
-  .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-  .view { display: flex; flex-direction: column; gap: 16px; }
+  .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  #main { display: flex; flex-direction: column; gap: 14px; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
-    outline: 3px solid var(--accent); outline-offset: 2px;
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* header */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--title); display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .count { font-family: var(--font-mono); font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px;
+    background: var(--accent); color: var(--accent-fg); font-weight: 600;
   }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 0; }
 
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-  .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  h1 { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.05; margin: 2px 0 0; letter-spacing: -.01em; text-wrap: balance; }
-  .score { text-align: right; font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .score b { display: block; font-size: 22px; color: var(--good); font-weight: 500; font-variant-numeric: tabular-nums; }
+  /* section tabs */
+  .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .sec { border: 0; background: transparent; color: var(--muted); border-radius: 10px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 0; font-size: 14px; font-weight: 500; min-width: 0; }
+  .sec small { font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 400; }
+  .sec[aria-selected="true"] { background: var(--surface-2); color: var(--fg); font-weight: 700; }
+  .progress { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: -4px; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 2px; transition: width .3s; }
 
-  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width .3s; }
+  /* view tabs + filter */
+  .subbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 18px; }
+  .tab { border: 0; background: none; padding: 10px 0 9px; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab[aria-selected="true"] { color: var(--fg); font-weight: 700; border-bottom-color: var(--accent); }
+  .filter-btn { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .filter-btn.on { color: var(--accent); border-color: var(--accent); }
 
-  .sections { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .sec {
-    border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 2px;
-    display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 13px; font-weight: 600; min-width: 0;
-  }
-  .sec small { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .sec[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-  .sec[aria-selected="true"] small { color: var(--accent-fg); opacity: .85; }
+  /* popovers */
+  .pop-anchor { position: relative; }
+  .pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 230px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: var(--shadow); }
+  .pop-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 12px 4px; }
+  .pop-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 8px; min-height: 42px; }
+  .pop-item:hover { background: var(--surface-2); }
+  .pop-item[aria-checked="true"] { color: var(--accent); font-weight: 600; }
+  .pop-item.danger { color: var(--warn); }
+  .pop-sep { height: 1px; background: var(--line); margin: 6px 4px; }
 
-  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
-  .mode { border: 0; background: transparent; padding: 9px 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .mode[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+  /* flashcard */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; min-height: 300px; padding: 14px 16px 20px; display: flex; flex-direction: column; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .meta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding-left: 4px; }
+  .dim { opacity: .6; }
+  .card-icons { display: flex; gap: 4px; }
+  .ic { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 10px; padding: 0; }
+  .ic.star.on { color: var(--star); }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; flex: none; border: 1px solid var(--line); }
+  .sdot.know { background: var(--good); border-color: var(--good); }
+  .sdot.learn { background: var(--warn); border-color: var(--warn); }
+  .card-body { flex: 1; width: 100%; border: 0; background: none; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+  .card-body > span { display: block; max-width: 100%; }
+  .word { font-size: clamp(30px, 9vw, 40px); font-weight: 700; line-height: 1.15; color: var(--title); overflow-wrap: anywhere; text-wrap: balance; }
+  .ipa { font-family: var(--font-mono); font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 18px; }
+  .rule { width: 44px; height: 1px; background: var(--line); margin: 10px 0 2px; }
+  .trans { font-size: 20px; font-weight: 600; color: var(--accent); line-height: 1.3; overflow-wrap: anywhere; }
+  .eg { font-size: 14px; color: var(--muted); margin-top: 6px; max-width: 34ch; }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
-    padding: 6px 12px; font-size: 13px; font-weight: 500; color: var(--muted);
-  }
-  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 10px; }
+  .nav-btn, .nav-main, .nav-two button { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; }
+  .nav-btn { font-size: 18px; padding: 0; color: var(--muted); }
+  .nav-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nav-two button { padding: 6px 8px; line-height: 1.25; }
+  .nav-learn { background: var(--warn-soft) !important; border-color: var(--warn-soft) !important; color: var(--warn); }
+  .nav-know { background: var(--good) !important; border-color: var(--good) !important; color: var(--on-good); }
+  .nav button:active { transform: translateY(1px); }
 
-  .stage { perspective: 1200px; }
-  .card { position: relative; width: 100%; height: 300px; border: 0; padding: 0; background: none; display: block; text-align: left; }
-  .card-inner { position: absolute; inset: 0; transition: transform .45s cubic-bezier(.3,.7,.3,1); transform-style: preserve-3d; }
-  .card.flipped .card-inner { transform: rotateY(180deg); }
-  .face {
-    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-  }
-  .face.back { transform: rotateY(180deg); background: var(--accent-soft); border-color: transparent; }
-  .tagrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .pill { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
-  .pill.know { background: var(--good-soft); color: var(--good); }
-  .pill.learn { background: var(--warn-soft); color: var(--warn); }
-  .word {
-    font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 9vw, 42px);
-    line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance;
-  }
-  .face.back .word { color: var(--accent); }
-  .eg { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
-  .eg em { font-style: normal; color: var(--fg); }
-  .hint { font-size: 12px; color: var(--muted); }
+  .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; padding: 36px 20px; text-align: center; color: var(--muted); display: grid; gap: 14px; justify-items: center; }
+  .empty p { margin: 0; max-width: 34ch; }
+  .btn-ghost { border: 1px solid var(--line); background: none; color: var(--fg); border-radius: 10px; min-height: 40px; padding: 0 14px; }
 
-  .pos { text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .actions { display: grid; grid-template-columns: 44px 1fr 1fr 44px; gap: 8px; }
-  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; min-height: 46px; font-weight: 600; padding: 0 12px; }
-  .btn.know { background: var(--good); border-color: var(--good); color: var(--bg); }
-  .btn.learn { background: var(--warn-soft); border-color: var(--warn-soft); color: var(--warn); }
-  .btn:active { transform: translateY(1px); }
-  .btn:disabled, .submit:disabled { opacity: .45; cursor: default; }
-
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tool { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
-  .tool[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-
-  .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 36px 20px; text-align: center; color: var(--muted); }
+  /* list */
+  .search { margin-bottom: 4px; }
+  input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--line); }
+  .row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: none; padding: 12px 4px; }
+  .row-text { display: grid; min-width: 0; }
+  .row-en { font-weight: 600; overflow-wrap: anywhere; }
+  .row-ipa { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .row-uz { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .row .ic { width: 38px; height: 38px; flex: none; }
+  .row-del { border: 0; background: none; color: var(--warn); font-size: 13px; padding: 8px; flex: none; }
+  .row-empty { padding: 28px 0; text-align: center; color: var(--muted); }
 
   /* test */
-  .qstart { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-  .qstart p { margin: 0; color: var(--muted); font-size: 14px; }
+  .qstart, .result { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .qstart p, .result p { margin: 0; color: var(--muted); font-size: 14px; }
   .qtop { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-height: 140px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-height: 140px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .opts { display: grid; gap: 8px; }
-  .opt {
-    text-align: left; padding: 13px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--fg);
-    border-radius: 10px; font-weight: 500; min-height: 48px; width: 100%; overflow-wrap: anywhere;
-  }
+  .opt { text-align: left; padding: 13px 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; font-weight: 500; min-height: 48px; width: 100%; overflow-wrap: anywhere; }
   .opt.right { background: var(--good-soft); border-color: var(--good); color: var(--good); }
   .opt.wrong { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
   .opt:disabled { cursor: default; }
   .opt:disabled:not(.right):not(.wrong) { opacity: .55; }
-  .result { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-  .result .big { font-family: var(--font-display); font-weight: 800; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .result p { margin: 0; color: var(--muted); font-size: 14px; }
+  .big { font-size: 44px; font-weight: 700; line-height: 1; color: var(--title); font-variant-numeric: tabular-nums; }
   .wronglist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
-  .wronglist li { overflow-wrap: anywhere; }
+  .btn-main { border: 0; border-radius: 12px; min-height: 48px; background: var(--accent); color: var(--accent-fg); font-weight: 600; width: 100%; padding: 0 16px; }
+  .btn-main:disabled, .btn-ghost:disabled { opacity: .45; cursor: default; }
+  .qnote { font-size: 13px; color: var(--muted); margin: 0; }
 
-  details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; }
-  summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
-  form { display: grid; gap: 10px; padding-bottom: 16px; }
+  /* add sheet */
+  .overlay { position: fixed; inset: 0; z-index: 30; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 480px; max-height: 94%; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .sheet h2 { margin: 0 0 12px; font-size: 18px; color: var(--title); }
+  form { display: grid; gap: 10px; }
   label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-  input, select {
-    font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
-    border-radius: 8px; padding: 10px 12px; width: 100%; min-width: 0;
-  }
-  .submit { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 10px; min-height: 44px; font-weight: 600; width: 100%; }
-  .mine { list-style: none; margin: 0; padding: 0 0 14px; display: grid; gap: 6px; }
-  .mine li { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 14px; min-width: 0; }
-  .mine span { min-width: 0; overflow-wrap: anywhere; }
-  .mine small { color: var(--muted); }
-  .mine button { border: 0; background: none; color: var(--warn); font-size: 13px; }
+  .row2 { display: flex; gap: 10px; }
+  .row2 > label { flex: 1; min-width: 0; }
+  .btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 4px; }
   .note { font-size: 12px; color: var(--muted); margin: 0; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
 
-  @media (prefers-reduced-motion: reduce) { .card-inner, .bar > i { transition: none; } }
+  @media (min-width: 560px) { .overlay { align-items: center; } .sheet { border-radius: 18px; } }
+  @media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <header>
-    <div>
-      <div class="eyebrow">IELTS lug'ati</div>
-      <h1>IELTS Words</h1>
+  <header class="top">
+    <h1>IELTS Words <span class="count" id="totalCount">0/0</span></h1>
+    <div class="top-actions">
+      <button class="btn-primary" id="openAdd" data-act="add"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Qo'shish</button>
+      <div class="pop-anchor">
+        <button class="icon-btn" id="menuBtn" data-act="pop" data-v="menu" aria-label="Menyu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+        <div class="pop" id="menuPop" role="menu" hidden></div>
+      </div>
     </div>
-    <div class="score"><b id="knownCount">0</b><span id="totalLabel">/ 0 bilaman</span></div>
   </header>
-  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
 
-  <div class="sections" id="sections" role="tablist" aria-label="Bo'lim"></div>
-  <div class="modes" id="modes"></div>
+  <div class="seg" id="sections" role="tablist" aria-label="Bo'lim"></div>
+  <div class="progress" aria-hidden="true"><i id="barFill"></i></div>
 
-  <div class="view" id="cardsView">
-    <div class="chips" id="chips" role="group" aria-label="Mavzu"></div>
-    <div class="stage" id="stage"></div>
-    <div class="pos" id="pos"></div>
-    <div class="actions" id="actions">
-      <button class="btn" id="prev" aria-label="Oldingi">&#8592;</button>
-      <button class="btn learn" id="learn">Yana o'rganaman</button>
-      <button class="btn know" id="know">Bilaman</button>
-      <button class="btn" id="next" aria-label="Keyingi">&#8594;</button>
+  <div class="subbar">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Ko'rinish"></div>
+    <div class="pop-anchor" id="filterWrap">
+      <button class="filter-btn" id="filterBtn" data-act="pop" data-v="filter" aria-haspopup="true" aria-expanded="false"><span id="filterLabel">Filtr</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="pop" id="filterPop" role="menu" hidden></div>
     </div>
   </div>
 
-  <div class="view" id="quizView" hidden></div>
-
-  <div class="tools">
-    <button class="tool" id="shuffle" aria-pressed="false">Aralashtirish</button>
-    <button class="tool" id="reverse" aria-pressed="false">Teskari: UZ → EN</button>
-    <button class="tool" id="reset">Natijani tozalash</button>
-  </div>
-
-  <details id="addBox">
-    <summary>Yangi so'z qo'shish</summary>
-    <form id="addForm">
-      <label for="fSec">Qaysi bo'limga?
-        <select id="fSec">
-          <option value="listening" selected>Listening</option>
-          <option value="reading">Reading</option>
-          <option value="writing">Writing</option>
-          <option value="speaking">Speaking</option>
-        </select>
-      </label>
-      <label for="fSub" id="subWrap">Mavzu (Listening uchun)
-        <select id="fSub">
-          <option value="">Boshqa</option>
-          <option value="xarita">Xarita</option>
-          <option value="xizmat">Xizmat</option>
-          <option value="tuzoq">Tuzoq so'zlar</option>
-        </select>
-      </label>
-      <label for="fEn">Inglizcha<input id="fEn" required autocomplete="off" placeholder="masalan: leaflet"></label>
-      <label for="fUz">O'zbekcha<input id="fUz" required autocomplete="off" placeholder="masalan: varaqa"></label>
-      <label for="fEg">Misol (ixtiyoriy)<input id="fEg" autocomplete="off" placeholder="Take a leaflet at the entrance."></label>
-      <button class="submit" type="submit">Qo'shish</button>
-      <p class="note">Bu yerda qo'shgan so'zlar faqat shu qurilmada saqlanadi. Ko'p so'zni birdaniga menga yozsangiz, ilovaga men qo'shib beraman.</p>
-    </form>
-    <ul class="mine" id="mine"></ul>
-  </details>
+  <main id="main"></main>
 </div>
+
+<div class="overlay" id="addOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <h2 id="addTitle">Yangi so'z</h2>
+    <form id="addForm">
+      <div class="row2">
+        <label for="fSec">Bo'lim
+          <select id="fSec">
+            <option value="listening">Listening</option>
+            <option value="reading">Reading</option>
+            <option value="writing">Writing</option>
+            <option value="speaking">Speaking</option>
+          </select>
+        </label>
+        <label for="fSub" id="subWrap">Mavzu
+          <select id="fSub">
+            <option value="">Boshqa</option>
+            <option value="xarita">Xarita</option>
+            <option value="xizmat">Xizmat</option>
+            <option value="tuzoq">Tuzoq so'zlar</option>
+          </select>
+        </label>
+      </div>
+      <label for="fEn">Inglizcha<input id="fEn" required autocomplete="off" autocapitalize="none" placeholder="masalan: itinerary"></label>
+      <label for="fIpa">Talaffuz (ixtiyoriy)<input id="fIpa" autocomplete="off" autocapitalize="none" placeholder="/aɪˈtɪnərəri/"></label>
+      <label for="fUz">O'zbekcha<input id="fUz" required autocomplete="off" placeholder="masalan: sayohat rejasi"></label>
+      <label for="fEg">Misol (ixtiyoriy)<input id="fEg" autocomplete="off" placeholder="Check the itinerary before you go."></label>
+      <p class="note">Bu yerda qo'shgan so'zlar faqat shu qurilmada saqlanadi. Ko'p so'zni menga yozsangiz, ilovaga men qo'shib beraman.</p>
+      <div class="btns">
+        <button type="button" class="btn-ghost" data-act="cancel">Bekor qilish</button>
+        <button type="submit" class="btn-main">Qo'shish</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
   var SECS = [["listening", "Listening"], ["reading", "Reading"], ["writing", "Writing"], ["speaking", "Speaking"]];
   var SUBS = { xarita: "Xarita", xizmat: "Xizmat", tuzoq: "Tuzoq so'zlar" };
 
-  // [english, uzbek, section, subtopic, example]
+  // [english, uzbek, section, subtopic, example, pronunciation]
   var BASE = [
     [
       "constantly",
       "doimiy ravishda, tinimsiz",
       "reading",
       "",
-      "The phone was constantly ringing."
+      "The phone was constantly ringing.",
+      "/ˈkɒnstəntli/"
     ],
     [
       "other",
       "boshqa",
       "reading",
       "",
-      "Do you have any other questions?"
+      "Do you have any other questions?",
+      "/ˈʌðə/"
     ],
     [
       "auditory",
       "eshitishga oid (auditory learners: eshitib o'rganuvchilar)",
       "reading",
       "",
-      "Auditory learners remember what they hear."
+      "Auditory learners remember what they hear.",
+      "/ˈɔːdɪtəri/"
     ],
     [
       "classrooms",
       "sinf xonalari",
       "reading",
       "",
-      "The school has twenty classrooms."
+      "The school has twenty classrooms.",
+      "/ˈklɑːsruːmz/"
     ],
     [
       "responses",
       "javoblar, munosabatlar",
       "reading",
       "",
-      "We received many responses to the survey."
+      "We received many responses to the survey.",
+      "/rɪˈspɒnsɪz/"
     ],
     [
       "printed",
       "bosilgan, chop etilgan",
       "reading",
       "",
-      "The tickets are printed on thick paper."
+      "The tickets are printed on thick paper.",
+      "/ˈprɪntɪd/"
     ],
     [
       "quiet",
       "tinch, jim",
       "reading",
       "",
-      "Please keep the library quiet."
+      "Please keep the library quiet.",
+      "/ˈkwaɪət/"
     ],
     [
       "reading",
       "o'qish",
       "reading",
       "",
-      "Reading every day improves your vocabulary."
+      "Reading every day improves your vocabulary.",
+      "/ˈriːdɪŋ/"
     ],
     [
       "seniors",
       "keksalar (yoshi katta odamlar)",
       "reading",
       "",
-      "Seniors get a discount on bus tickets."
+      "Seniors get a discount on bus tickets.",
+      "/ˈsiːniəz/"
     ],
     [
       "seekers",
       "izlovchilar (job seekers: ish izlovchilar)",
       "reading",
       "",
-      "Job seekers should update their CV."
+      "Job seekers should update their CV.",
+      "/ˈsiːkəz/"
     ],
     [
       "flour",
       "un",
       "reading",
       "",
-      "Mix the flour with water and salt."
+      "Mix the flour with water and salt.",
+      "/ˈflaʊə/"
     ],
     [
       "these",
       "bular, shu (ko'plik)",
       "reading",
       "",
-      "These books are very old."
+      "These books are very old.",
+      "/ðiːz/"
     ],
     [
       "sugars",
       "shakarlar (qand moddalari)",
       "reading",
       "",
-      "Fruit contains natural sugars."
+      "Fruit contains natural sugars.",
+      "/ˈʃʊɡəz/"
     ],
     [
       "release",
       "chiqarmoq, ozod qilmoq; tarqatmoq",
       "reading",
       "",
-      "The company will release a new app in May."
+      "The company will release a new app in May.",
+      "/rɪˈliːs/"
     ],
     [
       "loaves",
       "nonlar (loaf: qolipda pishirilgan bitta non)",
       "reading",
       "",
-      "The bakery sells fresh loaves every morning."
+      "The bakery sells fresh loaves every morning.",
+      "/ləʊvz/"
     ],
     [
       "chewy",
       "cho'ziluvchan, yumshoq-yopishqoq (chaynash kerak)",
       "reading",
       "",
-      "The bread was soft inside and chewy outside."
+      "The bread was soft inside and chewy outside.",
+      "/ˈtʃuːi/"
     ],
     [
       "educators",
       "o'qituvchilar, ta'lim xodimlari",
       "reading",
       "",
-      "Educators met to discuss the new curriculum."
+      "Educators met to discuss the new curriculum.",
+      "/ˈedʒukeɪtəz/"
     ],
     [
       "replacing",
       "almashtirmoq, o'rniga qo'ymoq",
       "reading",
       "",
-      "They are replacing the old windows."
+      "They are replacing the old windows.",
+      "/rɪˈpleɪsɪŋ/"
     ],
     [
       "playing",
       "o'ynash, o'ynayotgan",
       "reading",
       "",
-      "The children are playing in the garden."
+      "The children are playing in the garden.",
+      "/ˈpleɪɪŋ/"
     ],
     [
       "invent",
       "ixtiro qilmoq",
       "reading",
       "",
-      "Scientists try to invent cleaner fuels."
+      "Scientists try to invent cleaner fuels.",
+      "/ɪnˈvent/"
     ],
     [
       "games",
       "o'yinlar",
       "reading",
       "",
-      "We played board games all evening."
+      "We played board games all evening.",
+      "/ɡeɪmz/"
     ],
     [
       "sand",
       "qum",
       "reading",
       "",
-      "The children built a castle of sand."
+      "The children built a castle of sand.",
+      "/sænd/"
     ],
     [
       "highlands",
       "tog'li hudud, baland tekislik",
       "reading",
       "",
-      "Coffee grows well in the highlands."
+      "Coffee grows well in the highlands.",
+      "/ˈhaɪləndz/"
     ],
     [
       "reaches",
       "yetib boradi, yetadi",
       "reading",
       "",
-      "The river reaches the sea in the south."
+      "The river reaches the sea in the south.",
+      "/ˈriːtʃɪz/"
     ],
     [
       "beans",
       "loviya; (qahva) donlari",
       "reading",
       "",
-      "Roast the beans until they turn dark."
+      "Roast the beans until they turn dark.",
+      "/biːnz/"
     ],
     [
       "roasters",
       "qovuruvchilar (masalan, qahva qovuruvchi)",
       "reading",
       "",
-      "Local roasters sell fresh coffee."
+      "Local roasters sell fresh coffee.",
+      "/ˈrəʊstəz/"
     ],
     [
       "dynasties",
       "sulolalar",
       "reading",
       "",
-      "Ancient China had many dynasties."
+      "Ancient China had many dynasties.",
+      "/ˈdɪnəstiz/"
     ],
     [
       "agents",
       "agentlar, vakillar",
       "reading",
       "",
-      "Travel agents can book your hotel."
+      "Travel agents can book your hotel.",
+      "/ˈeɪdʒənts/"
     ],
     [
       "written",
       "yozilgan",
       "reading",
       "",
-      "The report was written by two students."
+      "The report was written by two students.",
+      "/ˈrɪtn/"
     ],
     [
       "time",
       "vaqt; marta",
       "reading",
       "",
-      "What time does the train leave?"
+      "What time does the train leave?",
+      "/taɪm/"
     ],
     [
       "into",
       "ichiga; ...ga (aylanish: turn into)",
       "reading",
       "",
-      "Pour the milk into the cup."
+      "Pour the milk into the cup.",
+      "/ˈɪntuː/"
     ]
   ];
 
@@ -466,15 +508,22 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
-  function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function secName(id) { for (var i = 0; i < SECS.length; i++) if (SECS[i][0] === id) return SECS[i][1]; return id; }
-  function toWord(a, ci) { var w = { en: a[0], uz: a[1], sec: a[2], sub: a[3] || "", eg: a[4] || "" }; if (ci !== undefined) w.ci = ci; return w; }
-  function keyOf(w) { return w.en.toLowerCase(); }
-  function shuffled(a) {
-    var b = a.slice();
-    for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; }
-    return b;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const secName = (id) => { for (const s of SECS) if (s[0] === id) return s[1]; return id; };
+  const keyOf = (w) => w.en.toLowerCase();
+  const toWord = (a, ci) => { const w = { en: a[0], uz: a[1], sec: a[2], sub: a[3] || "", eg: a[4] || "", ipa: a[5] || "" }; if (ci !== undefined) w.ci = ci; return w; };
+  const shuffled = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+  const ICON = {
+    speaker: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    star: (on) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
+  };
+  const canSpeak = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  function speak(t) {
+    if (!canSpeak) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
   }
 
   // Older saved words had 4 fields [en, uz, topic, example]; move them to Listening.
@@ -484,276 +533,332 @@
   });
   store.set("lc_custom", custom);
 
-  var status = store.get("lc_status", {});
-  var prefs = Object.assign({ sec: "listening", sub: "all", mode: "cards", shuffle: false, reverse: false }, store.get("lc_prefs", {}));
-  delete prefs.cat;
-  if (prefs.mode !== "test") prefs.mode = "cards";
-  if (!SECS.some(function (s) { return s[0] === prefs.sec; })) prefs.sec = "listening";
+  var marks = store.get("lc_status", {});
+  var stars = store.get("lc_stars", {});
+  var rawPrefs = store.get("lc_prefs", {});
+  var prefs = Object.assign({ sec: "listening", sub: "all", filter: "all", tab: "cards", shuffle: false, reverse: false }, rawPrefs);
+  if (prefs.sub === "learn") { prefs.sub = "all"; prefs.filter = "learn"; }
+  if (rawPrefs.mode === "test" && !rawPrefs.tab) prefs.tab = "test";
+  delete prefs.mode; delete prefs.cat;
+  if (["cards", "list", "test"].indexOf(prefs.tab) < 0) prefs.tab = "cards";
+  if (["all", "learn", "know", "star"].indexOf(prefs.filter) < 0) prefs.filter = "all";
+  if (!SECS.some((s) => s[0] === prefs.sec)) prefs.sec = "listening";
 
-  var all = [], order = [], cur = 0, flipped = false, quiz = null;
+  var all = [], order = [], cur = 0, revealed = false, quiz = null;
+  var openPop = null, builtList = false, listQuery = "", delArm = -1, resetArmed = false, toastTimer = null;
 
-  function savePrefs() { store.set("lc_prefs", prefs); }
-  function rebuildAll() {
-    all = BASE.map(function (a) { return toWord(a); }).concat(custom.map(function (a, i) { return toWord(a, i); }));
-  }
-  function inSec(sec) { return all.filter(function (w) { return w.sec === sec; }); }
-  function isKnown(w) { return status[keyOf(w)] === "know"; }
-  function validSub() {
-    if (prefs.sub === "all" || prefs.sub === "learn") return;
-    if (!(prefs.sec === "listening" && SUBS[prefs.sub])) prefs.sub = "all";
+  const savePrefs = () => store.set("lc_prefs", prefs);
+  const saveStatus = () => store.set("lc_status", marks);
+  const saveStars = () => store.set("lc_stars", stars);
+  const rebuildAll = () => { all = BASE.map((a) => toWord(a)).concat(custom.map((a, i) => toWord(a, i))); };
+  const inSec = (sec) => all.filter((w) => w.sec === sec);
+  const isKnown = (w) => marks[keyOf(w)] === "know";
+  const byKey = (k) => { for (const w of all) if (keyOf(w) === k) return w; return null; };
+  const validSub = () => { if (!(prefs.sec === "listening" && SUBS[prefs.sub])) prefs.sub = "all"; };
+
+  function filtered() {
+    return inSec(prefs.sec).filter((w) => {
+      if (prefs.sec === "listening" && prefs.sub !== "all" && w.sub !== prefs.sub) return false;
+      const st = marks[keyOf(w)];
+      if (prefs.filter === "learn") return st === "learn";
+      if (prefs.filter === "know") return st === "know";
+      if (prefs.filter === "star") return !!stars[keyOf(w)];
+      return true;
+    });
   }
 
   function rebuildOrder(keepKey) {
-    var list = inSec(prefs.sec).filter(function (w) {
-      if (prefs.sub === "all") return true;
-      if (prefs.sub === "learn") return status[keyOf(w)] === "learn";
-      return w.sub === prefs.sub;
-    });
+    let list = filtered();
     if (prefs.shuffle) list = shuffled(list);
-    order = list;
-    cur = 0;
-    if (keepKey) for (var n = 0; n < order.length; n++) if (keyOf(order[n]) === keepKey) cur = n;
-    flipped = false;
+    order = list; cur = 0; revealed = false;
+    if (keepKey) for (let n = 0; n < order.length; n++) if (keyOf(order[n]) === keepKey) cur = n;
   }
+  const curKey = () => (order.length && cur < order.length ? keyOf(order[cur]) : undefined);
 
+  /* ---------- header, tabs, popovers ---------- */
+  function renderHeader() {
+    $("totalCount").textContent = all.filter(isKnown).length + "/" + all.length;
+  }
   function renderSections() {
-    $("sections").innerHTML = SECS.map(function (s) {
-      var list = inSec(s[0]);
-      var k = list.filter(isKnown).length;
-      return '<button class="sec" role="tab" data-sec="' + s[0] + '" aria-selected="' + (prefs.sec === s[0]) + '">' +
-        s[1] + "<small>" + k + "/" + list.length + "</small></button>";
+    $("sections").innerHTML = SECS.map((s) => {
+      const list = inSec(s[0]), k = list.filter(isKnown).length;
+      return '<button class="sec" role="tab" data-act="sec" data-v="' + s[0] + '" aria-selected="' + (prefs.sec === s[0]) + '">' + s[1] + "<small>" + k + "/" + list.length + "</small></button>";
     }).join("");
+    const list = inSec(prefs.sec), kn = list.filter(isKnown).length;
+    $("barFill").style.width = (list.length ? (kn / list.length) * 100 : 0) + "%";
   }
-
-  function renderModes() {
-    $("modes").innerHTML =
-      '<button class="mode" data-mode="cards" aria-pressed="' + (prefs.mode === "cards") + '">Kartalar</button>' +
-      '<button class="mode" data-mode="test" aria-pressed="' + (prefs.mode === "test") + '">Test</button>';
+  function renderTabs() {
+    const T = [["cards", "Kartalar"], ["list", "Ro'yxat"], ["test", "Test"]];
+    $("tabs").innerHTML = T.map((t) => '<button class="tab" role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (prefs.tab === t[0]) + '">' + t[1] + "</button>").join("");
+    $("filterWrap").hidden = prefs.tab === "test";
+    const n = (prefs.filter !== "all" ? 1 : 0) + (prefs.sec === "listening" && prefs.sub !== "all" ? 1 : 0);
+    $("filterBtn").classList.toggle("on", n > 0);
+    $("filterLabel").textContent = n ? "Filtr · " + n : "Filtr";
   }
-
-  function renderChips() {
-    var subs = ["all"];
-    if (prefs.sec === "listening") subs = subs.concat(["xarita", "xizmat", "tuzoq"]);
-    subs.push("learn");
-    $("chips").innerHTML = subs.map(function (c) {
-      var label = c === "all" ? "Hammasi" : c === "learn" ? "Qiyinlari" : SUBS[c];
-      return '<button class="chip" data-sub="' + c + '" aria-pressed="' + (prefs.sub === c) + '">' + label + "</button>";
-    }).join("");
+  const popOpt = (act, v, label, on) => '<button class="pop-item" role="menuitemradio" aria-checked="' + on + '" data-act="' + act + '" data-v="' + v + '"><span>' + esc(label) + "</span>" + (on ? ICON.check : "") + "</button>";
+  const popChk = (v, label, on) => '<button class="pop-item" role="menuitemcheckbox" aria-checked="' + on + '" data-act="menu" data-v="' + v + '"><span>' + esc(label) + "</span>" + (on ? ICON.check : "") + "</button>";
+  function renderFilterPop() {
+    const F = [["all", "Hammasi"], ["learn", "Qiyinlari"], ["know", "Bilganlarim"], ["star", "Yulduzchalilar"]];
+    let h = '<div class="pop-label">Holat</div>' + F.map((f) => popOpt("fil", f[0], f[1], prefs.filter === f[0])).join("");
+    if (prefs.sec === "listening") {
+      h += '<div class="pop-label">Mavzu</div>' + popOpt("sub", "all", "Hammasi", prefs.sub === "all") +
+        Object.keys(SUBS).map((s) => popOpt("sub", s, SUBS[s], prefs.sub === s)).join("");
+    }
+    $("filterPop").innerHTML = h;
   }
+  function renderMenuPop() {
+    $("menuPop").innerHTML = popChk("shuffle", "Aralashtirish", prefs.shuffle) + popChk("reverse", "Teskari: UZ → EN", prefs.reverse) +
+      '<div class="pop-sep"></div><button class="pop-item danger" role="menuitem" data-act="menu" data-v="reset"><span>' + (resetArmed ? "Aniq tozalaymi? Yana bosing" : "Natijani tozalash") + "</span></button>";
+  }
+  function syncPops() {
+    if (openPop === "filter") renderFilterPop();
+    if (openPop === "menu") renderMenuPop();
+    $("filterPop").hidden = openPop !== "filter";
+    $("menuPop").hidden = openPop !== "menu";
+    $("filterBtn").setAttribute("aria-expanded", String(openPop === "filter"));
+    $("menuBtn").setAttribute("aria-expanded", String(openPop === "menu"));
+  }
+  const closePops = () => { openPop = null; syncPops(); };
 
-  function renderStats() {
-    var list = inSec(prefs.sec);
-    var known = list.filter(isKnown).length;
-    $("knownCount").textContent = known;
-    $("totalLabel").textContent = "/ " + list.length + " bilaman";
-    $("barFill").style.width = (list.length ? (known / list.length) * 100 : 0) + "%";
+  /* ---------- cards ---------- */
+  function emptyHTML() {
+    const n = inSec(prefs.sec).length;
+    let msg, btn = "";
+    if (!n) msg = "Bu bo'limda hali so'z yo'q. «Qo'shish» tugmasi orqali o'zingiz qo'shing yoki menga so'zlarni yuboring.";
+    else {
+      if (prefs.filter === "learn") msg = "Qiyin deb belgilangan so'z yo'q. «Yana o'rganaman» bosgan yoki testda xato qilgan so'zlaringiz shu yerga tushadi.";
+      else if (prefs.filter === "know") msg = "Hali «Bilaman» deb belgilangan so'z yo'q.";
+      else if (prefs.filter === "star") msg = "Yulduzchali so'z yo'q. Kartadagi yulduzchani bosib belgilang.";
+      else msg = "Bu mavzuda so'z yo'q.";
+      btn = '<button class="btn-ghost" data-act="clearfil">Filtrni tozalash</button>';
+    }
+    return '<div class="empty"><p>' + esc(msg) + "</p>" + btn + "</div>";
   }
 
   function renderCard() {
-    var stage = $("stage");
-    $("shuffle").setAttribute("aria-pressed", String(prefs.shuffle));
-    $("reverse").setAttribute("aria-pressed", String(prefs.reverse));
-    if (!order.length) {
-      var msg;
-      if (prefs.sub === "learn") msg = "Hali qiyin deb belgilangan so'z yo'q. \"Yana o'rganaman\" tugmasini bosgan yoki testda xato qilgan so'zlaringiz shu yerga tushadi.";
-      else if (!inSec(prefs.sec).length) msg = "Bu bo'limda hali so'z yo'q. Pastdagi \"Yangi so'z qo'shish\" orqali o'zingiz qo'shing yoki menga so'zlarni yuboring.";
-      else msg = "Bu mavzuda so'z yo'q.";
-      stage.innerHTML = '<div class="empty">' + esc(msg) + "</div>";
-      $("pos").textContent = ""; $("actions").hidden = true;
-      return;
+    builtList = false;
+    const m = $("main");
+    if (!order.length) { m.innerHTML = emptyHTML(); return; }
+    const w = order[cur], k = keyOf(w), st = marks[k], on = !!stars[k];
+    const front = prefs.reverse ? w.uz : w.en, frontIpa = prefs.reverse ? "" : w.ipa;
+    const back = prefs.reverse ? w.en : w.uz, backIpa = prefs.reverse ? w.ipa : "";
+    const sub = SUBS[w.sub] ? '<span class="dim">·</span><span>' + esc(SUBS[w.sub]) + "</span>" : "";
+    const dot = st ? '<span class="sdot ' + st + '" role="img" aria-label="' + (st === "know" ? "bilaman" : "qiyin") + '"></span>' : "";
+    const body = revealed
+      ? '<span class="rule"></span><span class="trans">' + esc(back) + "</span>" + (backIpa ? '<span class="ipa">' + esc(backIpa) + "</span>" : "") + (w.eg ? '<span class="eg">' + esc(w.eg) + "</span>" : "")
+      : '<span class="hint">Tarjimani ko\'rish uchun bosing</span>';
+    const prev = '<button class="nav-btn" data-act="prev" aria-label="Oldingi">←</button>';
+    const next = '<button class="nav-btn" data-act="next" aria-label="Keyingi">→</button>';
+    const mid = revealed
+      ? '<div class="nav-two"><button class="nav-learn" data-act="learn">Yana o\'rganaman</button><button class="nav-know" data-act="know">Bilaman</button></div>'
+      : '<button class="nav-main" data-act="reveal">Tarjimani ko\'rish</button>';
+    m.innerHTML =
+      '<section class="card"><div class="card-top"><span class="meta">' + dot + "<span>" + (cur + 1) + " / " + order.length + "</span>" + sub + "</span>" +
+        '<span class="card-icons">' +
+          (canSpeak ? '<button class="ic" data-act="speak" data-k="' + esc(k) + '" aria-label="Talaffuzni eshitish">' + ICON.speaker + "</button>" : "") +
+          '<button class="ic star' + (on ? " on" : "") + '" data-act="star" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="Yulduzcha">' + ICON.star(on) + "</button>" +
+        "</span></div>" +
+        '<button class="card-body" data-act="reveal" aria-label="Tarjimani ' + (revealed ? "yashirish" : "ko'rish") + '"><span class="word">' + esc(front) + "</span>" +
+          (frontIpa ? '<span class="ipa">' + esc(frontIpa) + "</span>" : "") + body + "</button></section>" +
+      '<div class="nav">' + prev + mid + next + "</div>";
+  }
+
+  /* ---------- list ---------- */
+  function renderRows() {
+    const q = listQuery.trim().toLowerCase();
+    const list = filtered().filter((w) => !q || w.en.toLowerCase().indexOf(q) > -1 || w.uz.toLowerCase().indexOf(q) > -1);
+    $("rows").innerHTML = list.length ? list.map((w) => {
+      const k = keyOf(w), st = marks[k], on = !!stars[k];
+      return '<li class="row"><button class="row-main" data-act="open" data-k="' + esc(k) + '"><span class="sdot ' + (st || "") + '" aria-hidden="true"></span>' +
+        '<span class="row-text"><span class="row-en">' + esc(w.en) + (w.ipa ? '<span class="row-ipa">' + esc(w.ipa) + "</span>" : "") + '</span><span class="row-uz">' + esc(w.uz) + "</span></span></button>" +
+        (canSpeak ? '<button class="ic" data-act="speak" data-k="' + esc(k) + '" aria-label="Talaffuzni eshitish">' + ICON.speaker + "</button>" : "") +
+        '<button class="ic star' + (on ? " on" : "") + '" data-act="star" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="Yulduzcha">' + ICON.star(on) + "</button>" +
+        (w.ci !== undefined ? '<button class="row-del" data-act="del" data-i="' + w.ci + '">' + (delArm === w.ci ? "Aniqmi?" : "o'chirish") + "</button>" : "") + "</li>";
+    }).join("") : '<li class="row-empty">Hech narsa topilmadi.</li>';
+  }
+  function renderList() {
+    const m = $("main");
+    if (!filtered().length) { builtList = false; m.innerHTML = emptyHTML(); return; }
+    if (!builtList) {
+      m.innerHTML = '<div class="search"><input id="q" type="search" placeholder="Qidirish..." autocomplete="off" aria-label="Qidirish"></div><ul class="rows" id="rows"></ul>';
+      $("q").value = listQuery;
+      $("q").addEventListener("input", (e) => { listQuery = e.target.value; renderRows(); });
+      builtList = true;
     }
-    $("actions").hidden = false;
-    var w = order[cur], st = status[keyOf(w)];
-    var front = prefs.reverse ? w.uz : w.en;
-    var back = prefs.reverse ? w.en : w.uz;
-    var pill = st === "know" ? '<span class="pill know">bilaman</span>' : st === "learn" ? '<span class="pill learn">qiyin</span>' : "";
-    stage.innerHTML =
-      '<button class="card' + (flipped ? " flipped" : "") + '" id="card" aria-label="Kartani aylantirish">' +
-        '<div class="card-inner">' +
-          '<div class="face front"><div class="tagrow"><span class="tag">' + (prefs.reverse ? "O'zbekcha" : "English") + "</span>" + pill + "</div>" +
-            '<div class="word">' + esc(front) + '</div><div class="hint">Aylantirish uchun bosing</div></div>' +
-          '<div class="face back"><div class="tagrow"><span class="tag">' + (prefs.reverse ? "English" : "O'zbekcha") + "</span>" + pill + "</div>" +
-            '<div><div class="word">' + esc(back) + "</div>" + (w.eg ? '<p class="eg"><em>' + esc(w.eg) + "</em></p>" : "") + "</div>" +
-            '<div class="hint">' + esc(SUBS[w.sub] || secName(w.sec)) + "</div></div>" +
-        "</div></button>";
-    $("pos").textContent = (cur + 1) + " / " + order.length;
+    renderRows();
   }
 
   /* ---------- test ---------- */
   function buildQ(w) {
-    var rev = prefs.reverse;
-    var correct = rev ? w.en : w.uz;
-    var same = shuffled(all.filter(function (x) { return x !== w && x.sec === w.sec; }));
-    var other = shuffled(all.filter(function (x) { return x !== w && x.sec !== w.sec; }));
-    var opts = [correct], seen = {};
-    seen[correct.toLowerCase()] = 1;
-    same.concat(other).forEach(function (x) {
+    const rev = prefs.reverse, correct = rev ? w.en : w.uz;
+    const same = shuffled(all.filter((x) => x !== w && x.sec === w.sec));
+    const other = shuffled(all.filter((x) => x !== w && x.sec !== w.sec));
+    const opts = [correct], seen = {}; seen[correct.toLowerCase()] = 1;
+    same.concat(other).forEach((x) => {
       if (opts.length >= 4) return;
-      var t = rev ? x.en : x.uz;
+      const t = rev ? x.en : x.uz;
       if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; opts.push(t); }
     });
     return { w: w, prompt: rev ? w.uz : w.en, correct: correct, opts: shuffled(opts) };
   }
-
   function startQuiz(scope) {
-    var pool = scope === "mixed" ? all : inSec(prefs.sec);
-    if (!pool.length) return;
-    var picked = shuffled(pool).slice(0, Math.min(10, pool.length));
-    quiz = { scope: scope, qs: picked.map(buildQ), i: 0, score: 0, wrong: [], picked: null };
+    const pool = scope === "mixed" ? all : inSec(prefs.sec);
+    if (!pool.length || all.length < 2) return;
+    quiz = { scope: scope, qs: shuffled(pool).slice(0, Math.min(10, pool.length)).map(buildQ), i: 0, score: 0, wrong: [], picked: null };
     renderQuiz();
   }
-
   function renderQuiz() {
-    var v = $("quizView");
-    $("reverse").setAttribute("aria-pressed", String(prefs.reverse));
+    builtList = false;
+    const m = $("main");
     if (!quiz) {
-      var n = inSec(prefs.sec).length;
-      v.innerHTML = '<div class="qstart">' +
-        "<p>So'zning ma'nosini 4 ta variantdan toping. Har testda 10 tagacha savol bo'ladi. Xato qilgan so'zlaringiz avtomatik \"Qiyinlari\" ga tushadi.</p>" +
-        '<button class="submit" data-start="section"' + (n ? "" : " disabled") + ">" + esc(secName(prefs.sec)) + " bo'limidan test (" + n + " so'z)</button>" +
-        '<button class="btn" data-start="mixed"' + (all.length ? "" : " disabled") + ">Aralash test (hamma bo'limlar, " + all.length + " so'z)</button>" +
-        "</div>";
+      const n = inSec(prefs.sec).length, ok = all.length >= 2;
+      m.innerHTML = '<div class="qstart"><p>So\'zning ma\'nosini 4 ta variantdan toping. Har testda 10 tagacha savol bo\'ladi. Xato qilgan so\'zlaringiz avtomatik «Qiyinlari» ga tushadi.</p>' +
+        '<button class="btn-main" data-act="start" data-v="section"' + (n && ok ? "" : " disabled") + ">" + esc(secName(prefs.sec)) + " bo'limidan test (" + n + " so'z)</button>" +
+        '<button class="btn-ghost" data-act="start" data-v="mixed"' + (ok ? "" : " disabled") + ">Aralash test (hamma bo'limlar, " + all.length + " so'z)</button>" +
+        (ok ? "" : '<p class="qnote">Test uchun kamida 2 ta so\'z kerak.</p>') + "</div>";
       return;
     }
     if (quiz.i >= quiz.qs.length) {
-      var total = quiz.qs.length, pct = Math.round(quiz.score / total * 100);
-      var msg = pct >= 80 ? "Juda yaxshi natija." : pct >= 50 ? "Yomon emas, yana bir mashq qiling." : "Ko'proq mashq kerak, kartalarda takrorlang.";
-      var wl = quiz.wrong.length
-        ? '<p>Xato qilganlaringiz (Qiyinlari ga qo\'shildi):</p><ul class="wronglist">' + quiz.wrong.map(function (w) {
-            return "<li><b>" + esc(w.en) + "</b> — " + esc(w.uz) + "</li>";
-          }).join("") + "</ul>"
+      const total = quiz.qs.length, pct = Math.round((quiz.score / total) * 100);
+      const msg = pct >= 80 ? "Juda yaxshi natija." : pct >= 50 ? "Yomon emas, yana bir mashq qiling." : "Ko'proq mashq kerak, kartalarda takrorlang.";
+      const wl = quiz.wrong.length
+        ? "<p>Xato qilganlaringiz («Qiyinlari» ga qo'shildi):</p><ul class=\"wronglist\">" + quiz.wrong.map((w) => "<li><b>" + esc(w.en) + "</b> — " + esc(w.uz) + "</li>").join("") + "</ul>"
         : "<p>Hammasi to'g'ri.</p>";
-      v.innerHTML = '<div class="result"><div class="big">' + quiz.score + " / " + total + "</div><p>" + msg + "</p>" + wl + "</div>" +
-        '<button class="submit" data-qagain="1">Qayta test</button>' +
-        '<button class="btn" data-back="1">Kartalarga qaytish</button>';
+      m.innerHTML = '<div class="result"><div class="big">' + quiz.score + " / " + total + "</div><p>" + msg + "</p>" + wl + "</div>" +
+        '<button class="btn-main" data-act="qagain">Qayta test</button><button class="btn-ghost" data-act="qback">Kartalarga qaytish</button>';
       return;
     }
-    var q = quiz.qs[quiz.i], answered = quiz.picked !== null, last = quiz.i === quiz.qs.length - 1;
-    var h = '<div class="qtop"><span>Savol ' + (quiz.i + 1) + " / " + quiz.qs.length + "</span><span>To'g'ri: " + quiz.score + "</span></div>" +
-      '<div class="qcard"><div class="tag">' + (prefs.reverse ? "O'zbekcha" : "English") + " · " + esc(secName(q.w.sec)) + "</div>" +
-      '<div class="word">' + esc(q.prompt) + "</div></div>" +
-      '<div class="opts">' + q.opts.map(function (o, i) {
-        var cls = "opt";
+    const q = quiz.qs[quiz.i], answered = quiz.picked !== null, last = quiz.i === quiz.qs.length - 1;
+    m.innerHTML = '<div class="qtop"><span>Savol ' + (quiz.i + 1) + " / " + quiz.qs.length + "</span><span>To'g'ri: " + quiz.score + "</span></div>" +
+      '<div class="qcard"><div class="tag">' + (prefs.reverse ? "O'zbekcha" : "English") + " · " + esc(secName(q.w.sec)) + '</div><div class="word">' + esc(q.prompt) + "</div></div>" +
+      '<div class="opts">' + q.opts.map((o, i) => {
+        let cls = "opt";
         if (answered) { if (o === q.correct) cls += " right"; else if (i === quiz.picked) cls += " wrong"; }
-        return '<button class="' + cls + '" data-o="' + i + '"' + (answered ? " disabled" : "") + ">" + esc(o) + "</button>";
-      }).join("") + "</div>";
-    if (answered) {
-      h += (q.w.eg ? '<p class="eg"><em>' + esc(q.w.eg) + "</em></p>" : "") +
-        '<button class="submit" data-next="1">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>";
-    }
-    v.innerHTML = h;
+        return '<button class="' + cls + '" data-act="opt" data-v="' + i + '"' + (answered ? " disabled" : "") + ">" + esc(o) + "</button>";
+      }).join("") + "</div>" +
+      (answered ? (q.w.eg ? '<p class="qnote">' + esc(q.w.eg) + "</p>" : "") + '<button class="btn-main" data-act="qnext">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>" : "");
   }
-
   function answer(i) {
     if (!quiz || quiz.picked !== null) return;
-    var q = quiz.qs[quiz.i];
+    const q = quiz.qs[quiz.i];
     quiz.picked = i;
     if (q.opts[i] === q.correct) quiz.score++;
-    else { quiz.wrong.push(q.w); status[keyOf(q.w)] = "learn"; store.set("lc_status", status); }
-    renderQuiz();
+    else { quiz.wrong.push(q.w); marks[keyOf(q.w)] = "learn"; saveStatus(); }
+    renderHeader(); renderSections(); renderQuiz();
   }
 
-  /* ---------- misc render ---------- */
-  function renderMine() {
-    $("mine").innerHTML = custom.map(function (a, i) {
-      return "<li><span><b>" + esc(a[0]) + "</b> — " + esc(a[1]) + " <small>(" + esc(secName(a[2])) + ")</small></span>" +
-        '<button data-del="' + i + '">o\'chirish</button></li>';
-    }).join("");
+  /* ---------- main render ---------- */
+  function renderMain() {
+    if (prefs.tab === "cards") renderCard();
+    else if (prefs.tab === "list") renderList();
+    else renderQuiz();
   }
+  function renderAll() { validSub(); renderHeader(); renderSections(); renderTabs(); renderMain(); syncPops(); }
 
-  function renderAll() {
-    renderSections(); renderModes(); validSub(); renderChips(); renderStats();
-    $("cardsView").hidden = prefs.mode === "test";
-    $("quizView").hidden = prefs.mode !== "test";
-    $("shuffle").hidden = prefs.mode === "test";
-    $("reverse").setAttribute("aria-pressed", String(prefs.reverse));
-    if (prefs.mode === "test") renderQuiz(); else renderCard();
-    renderMine();
-  }
-
-  function syncSub() { $("subWrap").hidden = $("fSec").value !== "listening"; }
-
-  function go(d) {
-    if (!order.length) return;
-    cur = (cur + d + order.length) % order.length; flipped = false; renderCard();
-  }
-
+  function go(d) { if (!order.length) return; cur = (cur + d + order.length) % order.length; revealed = false; renderCard(); }
   function mark(s) {
     if (!order.length) return;
-    status[keyOf(order[cur])] = s; store.set("lc_status", status);
-    renderStats(); renderSections();
-    if (prefs.sub === "learn" && s === "know") {
-      rebuildOrder(); renderCard(); renderChips();
-    } else { go(1); renderChips(); }
+    const k = keyOf(order[cur]);
+    marks[k] = s; saveStatus();
+    renderHeader(); renderSections(); renderTabs();
+    if ((prefs.filter === "learn" && s !== "learn") || (prefs.filter === "know" && s !== "know")) {
+      order.splice(cur, 1); if (cur >= order.length) cur = 0; revealed = false; renderCard();
+    } else go(1);
+  }
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
   }
 
+  /* ---------- add sheet ---------- */
+  const syncSub = () => { $("subWrap").hidden = $("fSec").value !== "listening"; };
+  function openAdd() { closePops(); $("fSec").value = prefs.sec; syncSub(); $("addOverlay").hidden = false; setTimeout(() => $("fEn").focus(), 0); }
+  function closeAdd() { $("addOverlay").hidden = true; $("openAdd").focus(); }
+
   /* ---------- events ---------- */
-  document.addEventListener("click", function (e) {
-    var t = e.target.closest("button"); if (!t) return;
-    if (t.id === "card") { flipped = !flipped; renderCard(); return; }
-    var d = t.dataset;
-    if (d.sec) {
-      prefs.sec = d.sec; prefs.sub = "all"; quiz = null; savePrefs();
-      $("fSec").value = d.sec; syncSub();
-      rebuildOrder(); renderAll(); return;
+  document.addEventListener("click", (e) => {
+    if (e.target === $("addOverlay")) { closeAdd(); return; }
+    if (openPop && !e.target.closest(".pop-anchor")) closePops();
+    const t = e.target.closest("button");
+    if (!t || !t.dataset.act) return;
+    const d = t.dataset;
+    switch (d.act) {
+      case "sec":
+        prefs.sec = d.v; prefs.sub = "all"; quiz = null; savePrefs(); closePops(); rebuildOrder(); renderAll(); break;
+      case "tab": {
+        const key = curKey(); prefs.tab = d.v; savePrefs(); closePops();
+        if (d.v === "cards") rebuildOrder(key);
+        renderAll(); break;
+      }
+      case "pop": openPop = openPop === d.v ? null : d.v; syncPops(); break;
+      case "fil": prefs.filter = d.v; savePrefs(); closePops(); rebuildOrder(); renderAll(); break;
+      case "sub": prefs.sub = d.v; savePrefs(); closePops(); rebuildOrder(); renderAll(); break;
+      case "clearfil": prefs.filter = "all"; prefs.sub = "all"; savePrefs(); rebuildOrder(); renderAll(); break;
+      case "menu":
+        if (d.v === "shuffle") { prefs.shuffle = !prefs.shuffle; savePrefs(); rebuildOrder(curKey()); renderAll(); }
+        else if (d.v === "reverse") { prefs.reverse = !prefs.reverse; savePrefs(); quiz = null; revealed = false; renderAll(); }
+        else if (d.v === "reset") {
+          if (!resetArmed) { resetArmed = true; syncPops(); setTimeout(() => { resetArmed = false; if (openPop === "menu") syncPops(); }, 3000); break; }
+          resetArmed = false; marks = {}; saveStatus(); quiz = null; closePops(); rebuildOrder(); renderAll(); toast("Natijalar tozalandi");
+        }
+        break;
+      case "reveal": revealed = !revealed; renderCard(); break;
+      case "prev": go(-1); break;
+      case "next": go(1); break;
+      case "know": mark("know"); break;
+      case "learn": mark("learn"); break;
+      case "star": {
+        const k = d.k; if (stars[k]) delete stars[k]; else stars[k] = 1;
+        saveStars();
+        if (prefs.tab === "list") renderRows(); else renderCard();
+        if (prefs.filter === "star") { renderTabs(); }
+        break;
+      }
+      case "speak": { const w = byKey(d.k); if (w) speak(w.en); break; }
+      case "open": prefs.tab = "cards"; savePrefs(); rebuildOrder(d.k); renderAll(); break;
+      case "del": {
+        const i = +d.i;
+        if (delArm !== i) { delArm = i; renderRows(); setTimeout(() => { if (delArm === i) { delArm = -1; if (prefs.tab === "list" && builtList) renderRows(); } }, 3000); break; }
+        delArm = -1; custom.splice(i, 1); store.set("lc_custom", custom); rebuildAll(); quiz = null; rebuildOrder(); renderAll(); break;
+      }
+      case "start": startQuiz(d.v); break;
+      case "opt": answer(+d.v); break;
+      case "qnext": quiz.i++; quiz.picked = null; renderQuiz(); break;
+      case "qagain": startQuiz(quiz ? quiz.scope : "section"); break;
+      case "qback": quiz = null; prefs.tab = "cards"; savePrefs(); rebuildOrder(); renderAll(); break;
+      case "add": openAdd(); break;
+      case "cancel": closeAdd(); break;
     }
-    if (d.mode) {
-      prefs.mode = d.mode; savePrefs();
-      if (d.mode === "cards") rebuildOrder(order.length ? keyOf(order[cur]) : undefined);
-      renderAll(); return;
-    }
-    if (d.sub) { prefs.sub = d.sub; savePrefs(); rebuildOrder(); renderChips(); renderCard(); return; }
-    if (d.start) { startQuiz(d.start); return; }
-    if (d.o !== undefined) { answer(+d.o); return; }
-    if (d.next) { quiz.i++; quiz.picked = null; renderQuiz(); renderStats(); renderSections(); return; }
-    if (d.qagain) { startQuiz(quiz ? quiz.scope : "section"); return; }
-    if (d.back) { quiz = null; prefs.mode = "cards"; savePrefs(); rebuildOrder(); renderAll(); return; }
-    if (d.del !== undefined) {
-      custom.splice(+d.del, 1); store.set("lc_custom", custom); rebuildAll(); quiz = null;
-      rebuildOrder(); renderAll(); return;
-    }
-  });
-  $("know").addEventListener("click", function () { mark("know"); });
-  $("learn").addEventListener("click", function () { mark("learn"); });
-  $("prev").addEventListener("click", function () { go(-1); });
-  $("next").addEventListener("click", function () { go(1); });
-  $("shuffle").addEventListener("click", function () { prefs.shuffle = !prefs.shuffle; savePrefs(); rebuildOrder(); renderCard(); });
-  $("reverse").addEventListener("click", function () {
-    prefs.reverse = !prefs.reverse; savePrefs(); flipped = false;
-    if (prefs.mode === "test") { quiz = null; renderQuiz(); } else renderCard();
-  });
-  var resetArmed = false;
-  $("reset").addEventListener("click", function () {
-    var b = $("reset");
-    if (!resetArmed) { resetArmed = true; b.textContent = "Aniq tozalaymi? Yana bosing"; setTimeout(function () { resetArmed = false; b.textContent = "Natijani tozalash"; }, 3000); return; }
-    resetArmed = false; b.textContent = "Natijani tozalash";
-    status = {}; store.set("lc_status", status); quiz = null; rebuildOrder(); renderAll();
   });
 
   $("fSec").addEventListener("change", syncSub);
-  $("addForm").addEventListener("submit", function (e) {
+  $("addForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    var en = $("fEn").value.trim(), uz = $("fUz").value.trim();
+    const en = $("fEn").value.trim(), uz = $("fUz").value.trim();
     if (!en || !uz) return;
-    var sec = $("fSec").value, sub = sec === "listening" ? $("fSub").value : "";
-    custom.push([en, uz, sec, sub, $("fEg").value.trim()]);
+    if (byKey(en.toLowerCase())) { toast("Bu so'z allaqachon bor"); return; }
+    let ipa = $("fIpa").value.trim();
+    if (ipa && ipa.charAt(0) !== "/") ipa = "/" + ipa + "/";
+    const sec = $("fSec").value, sub = sec === "listening" ? $("fSub").value : "";
+    custom.push([en, uz, sec, sub, $("fEg").value.trim(), ipa]);
     store.set("lc_custom", custom); rebuildAll();
-    $("addForm").reset(); $("fSec").value = sec; syncSub();
-    prefs.sec = sec; prefs.sub = "all"; prefs.mode = "cards"; quiz = null; savePrefs();
-    rebuildOrder(en.toLowerCase()); renderAll();
+    $("addForm").reset();
+    prefs.sec = sec; prefs.sub = "all"; prefs.filter = "all"; prefs.tab = "cards"; quiz = null; savePrefs();
+    $("addOverlay").hidden = true;
+    rebuildOrder(en.toLowerCase()); renderAll(); toast("Qo'shildi");
   });
 
-  document.addEventListener("keydown", function (e) {
-    var tag = (e.target.tagName || "").toLowerCase();
-    if (tag === "input" || tag === "select" || prefs.mode !== "cards") return;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { if (!$("addOverlay").hidden) closeAdd(); else closePops(); return; }
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "select" || tag === "textarea" || !$("addOverlay").hidden || prefs.tab !== "cards") return;
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
-    else if (e.key === " " && order.length && tag !== "button") { e.preventDefault(); flipped = !flipped; renderCard(); }
+    else if (e.key === " " && order.length && tag !== "button") { e.preventDefault(); revealed = !revealed; renderCard(); }
   });
 
   rebuildAll();
   validSub();
-  $("fSec").value = prefs.sec; syncSub();
   rebuildOrder();
   renderAll();
 </script>
