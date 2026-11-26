@@ -241,7 +241,225 @@
   var SUBS = { xarita: "Xarita", xizmat: "Xizmat", tuzoq: "Tuzoq so'zlar" };
 
   // [english, uzbek, section, subtopic, example]
-  var BASE = [];
+  var BASE = [
+    [
+      "constantly",
+      "doimiy ravishda, tinimsiz",
+      "reading",
+      "",
+      "The phone was constantly ringing."
+    ],
+    [
+      "other",
+      "boshqa",
+      "reading",
+      "",
+      "Do you have any other questions?"
+    ],
+    [
+      "auditory",
+      "eshitishga oid (auditory learners: eshitib o'rganuvchilar)",
+      "reading",
+      "",
+      "Auditory learners remember what they hear."
+    ],
+    [
+      "classrooms",
+      "sinf xonalari",
+      "reading",
+      "",
+      "The school has twenty classrooms."
+    ],
+    [
+      "responses",
+      "javoblar, munosabatlar",
+      "reading",
+      "",
+      "We received many responses to the survey."
+    ],
+    [
+      "printed",
+      "bosilgan, chop etilgan",
+      "reading",
+      "",
+      "The tickets are printed on thick paper."
+    ],
+    [
+      "quiet",
+      "tinch, jim",
+      "reading",
+      "",
+      "Please keep the library quiet."
+    ],
+    [
+      "reading",
+      "o'qish",
+      "reading",
+      "",
+      "Reading every day improves your vocabulary."
+    ],
+    [
+      "seniors",
+      "keksalar (yoshi katta odamlar)",
+      "reading",
+      "",
+      "Seniors get a discount on bus tickets."
+    ],
+    [
+      "seekers",
+      "izlovchilar (job seekers: ish izlovchilar)",
+      "reading",
+      "",
+      "Job seekers should update their CV."
+    ],
+    [
+      "flour",
+      "un",
+      "reading",
+      "",
+      "Mix the flour with water and salt."
+    ],
+    [
+      "these",
+      "bular, shu (ko'plik)",
+      "reading",
+      "",
+      "These books are very old."
+    ],
+    [
+      "sugars",
+      "shakarlar (qand moddalari)",
+      "reading",
+      "",
+      "Fruit contains natural sugars."
+    ],
+    [
+      "release",
+      "chiqarmoq, ozod qilmoq; tarqatmoq",
+      "reading",
+      "",
+      "The company will release a new app in May."
+    ],
+    [
+      "loaves",
+      "nonlar (loaf: qolipda pishirilgan bitta non)",
+      "reading",
+      "",
+      "The bakery sells fresh loaves every morning."
+    ],
+    [
+      "chewy",
+      "cho'ziluvchan, yumshoq-yopishqoq (chaynash kerak)",
+      "reading",
+      "",
+      "The bread was soft inside and chewy outside."
+    ],
+    [
+      "educators",
+      "o'qituvchilar, ta'lim xodimlari",
+      "reading",
+      "",
+      "Educators met to discuss the new curriculum."
+    ],
+    [
+      "replacing",
+      "almashtirmoq, o'rniga qo'ymoq",
+      "reading",
+      "",
+      "They are replacing the old windows."
+    ],
+    [
+      "playing",
+      "o'ynash, o'ynayotgan",
+      "reading",
+      "",
+      "The children are playing in the garden."
+    ],
+    [
+      "invent",
+      "ixtiro qilmoq",
+      "reading",
+      "",
+      "Scientists try to invent cleaner fuels."
+    ],
+    [
+      "games",
+      "o'yinlar",
+      "reading",
+      "",
+      "We played board games all evening."
+    ],
+    [
+      "sand",
+      "qum",
+      "reading",
+      "",
+      "The children built a castle of sand."
+    ],
+    [
+      "highlands",
+      "tog'li hudud, baland tekislik",
+      "reading",
+      "",
+      "Coffee grows well in the highlands."
+    ],
+    [
+      "reaches",
+      "yetib boradi, yetadi",
+      "reading",
+      "",
+      "The river reaches the sea in the south."
+    ],
+    [
+      "beans",
+      "loviya; (qahva) donlari",
+      "reading",
+      "",
+      "Roast the beans until they turn dark."
+    ],
+    [
+      "roasters",
+      "qovuruvchilar (masalan, qahva qovuruvchi)",
+      "reading",
+      "",
+      "Local roasters sell fresh coffee."
+    ],
+    [
+      "dynasties",
+      "sulolalar",
+      "reading",
+      "",
+      "Ancient China had many dynasties."
+    ],
+    [
+      "agents",
+      "agentlar, vakillar",
+      "reading",
+      "",
+      "Travel agents can book your hotel."
+    ],
+    [
+      "written",
+      "yozilgan",
+      "reading",
+      "",
+      "The report was written by two students."
+    ],
+    [
+      "time",
+      "vaqt; marta",
+      "reading",
+      "",
+      "What time does the train leave?"
+    ],
+    [
+      "into",
+      "ichiga; ...ga (aylanish: turn into)",
+      "reading",
+      "",
+      "Pour the milk into the cup."
+    ]
+  ];
 
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
