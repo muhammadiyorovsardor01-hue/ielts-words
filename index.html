@@ -896,7 +896,7 @@
   function startQuiz(scope) {
     const pool = scope === "mixed" ? all : inSec(prefs.sec);
     if (!pool.length || all.length < 2) return;
-    quiz = { scope: scope, qs: shuffled(pool).slice(0, Math.min(10, pool.length)).map(buildQ), i: 0, score: 0, wrong: [], picked: null };
+    quiz = { scope: scope, qs: shuffled(pool).map(buildQ), i: 0, score: 0, wrong: [], picked: null };
     renderQuiz();
   }
   function renderQuiz() {
@@ -904,7 +904,7 @@
     const m = $("main");
     if (!quiz) {
       const n = inSec(prefs.sec).length, ok = all.length >= 2;
-      m.innerHTML = '<div class="qstart"><p>So\'zning ma\'nosini 4 ta variantdan toping. Har testda 10 tagacha savol bo\'ladi. Xato qilgan so\'zlaringiz avtomatik «Qiyinlari» ga tushadi.</p>' +
+      m.innerHTML = '<div class="qstart"><p>So\'zning ma\'nosini 4 ta variantdan toping. Bo\'limdagi barcha so\'zlar aralashtirilgan tartibda chiqadi. Xato qilgan so\'zlaringiz avtomatik «Qiyinlari» ga tushadi.</p>' +
         '<button class="btn-main" data-act="start" data-v="section"' + (n && ok ? "" : " disabled") + ">" + esc(secName(prefs.sec)) + " bo'limidan test (" + n + " so'z)</button>" +
         '<button class="btn-ghost" data-act="start" data-v="mixed"' + (ok ? "" : " disabled") + ">Aralash test (hamma bo'limlar, " + all.length + " so'z)</button>" +
         (ok ? "" : '<p class="qnote">Test uchun kamida 2 ta so\'z kerak.</p>') + "</div>";
