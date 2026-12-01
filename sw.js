@@ -1,4 +1,4 @@
-var CACHE = "ielts-words-v18";
+var CACHE = "ielts-words-v19";
 var CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {

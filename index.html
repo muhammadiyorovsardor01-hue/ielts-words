@@ -166,6 +166,20 @@
   .btn-main { border: 0; border-radius: 12px; min-height: 48px; background: var(--accent); color: var(--accent-fg); font-weight: 600; width: 100%; padding: 0 16px; }
   .btn-main:disabled, .btn-ghost:disabled { opacity: .45; cursor: default; }
   .qnote { font-size: 13px; color: var(--muted); margin: 0; }
+  .qmode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .qmode button { border: 0; background: transparent; color: var(--muted); border-radius: 8px; min-height: 36px; font-size: 13px; font-weight: 500; padding: 0 8px; }
+  .qmode button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); font-weight: 700; }
+  .cloze-eg { font-size: 19px; line-height: 1.5; color: var(--title); font-weight: 500; overflow-wrap: anywhere; }
+  .cloze-uz { font-size: 14px; color: var(--muted); }
+  .blank { display: inline-block; font-family: var(--font-mono); font-weight: 700; letter-spacing: .04em; padding: 1px 8px; border-radius: 8px; background: var(--surface-2); color: var(--accent); border-bottom: 2px solid var(--accent); }
+  .blank.right { background: var(--good-soft); color: var(--good); border-bottom-color: var(--good); }
+  .blank.wrong { background: var(--warn-soft); color: var(--warn); border-bottom-color: var(--warn); }
+  .cloze-form { display: grid; gap: 8px; }
+  .cloze-in { font-family: var(--font-mono); font-size: 18px; padding: 12px 14px; min-height: 48px; }
+  .cloze-in.right { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+  .cloze-in.wrong { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .cloze-btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+  .retry-badge { color: var(--warn); font-weight: 600; }
 
   /* add sheet */
   .overlay { position: fixed; inset: 0; z-index: 30; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; }
@@ -1712,11 +1726,12 @@
   var marks = store.get("lc_status", {});
   var stars = store.get("lc_stars", {});
   var rawPrefs = store.get("lc_prefs", {});
-  var prefs = Object.assign({ sec: "listening", sub: "all", filter: "all", tab: "cards", shuffle: false, reverse: false }, rawPrefs);
+  var prefs = Object.assign({ sec: "listening", sub: "all", filter: "all", tab: "cards", qtype: "mc", shuffle: false, reverse: false }, rawPrefs);
   if (prefs.sub === "learn") { prefs.sub = "all"; prefs.filter = "learn"; }
   if (rawPrefs.mode === "test" && !rawPrefs.tab) prefs.tab = "test";
   delete prefs.mode; delete prefs.cat;
   if (["cards", "list", "test"].indexOf(prefs.tab) < 0) prefs.tab = "cards";
+  if (["mc", "cloze"].indexOf(prefs.qtype) < 0) prefs.qtype = "mc";
   if (["all", "learn", "know", "star"].indexOf(prefs.filter) < 0) prefs.filter = "all";
   if (!SECS.some((s) => s[0] === prefs.sec)) prefs.sec = "listening";
 
@@ -1866,7 +1881,9 @@
   }
 
   /* ---------- test ---------- */
-  function buildQ(w) {
+  const isClozeWord = (w) => !/[\s…\/]/.test(w.en) && w.en.length >= 2;
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function buildQ(w, retry, tries) {
     const rev = prefs.reverse, correct = rev ? w.en : w.uz;
     const same = shuffled(all.filter((x) => x !== w && x.sec === w.sec));
     const other = shuffled(all.filter((x) => x !== w && x.sec !== w.sec));
@@ -1876,28 +1893,65 @@
       const t = rev ? x.en : x.uz;
       if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; opts.push(t); }
     });
-    return { w: w, prompt: rev ? w.uz : w.en, correct: correct, opts: shuffled(opts) };
+    return { kind: "mc", w: w, prompt: rev ? w.uz : w.en, correct: correct, opts: shuffled(opts), retry: !!retry, tries: tries || 0 };
+  }
+  function buildClozeQ(w, retry, tries) {
+    let target = w.en, before = "", after = "", hasSentence = false;
+    if (w.eg) {
+      let m = w.eg.match(new RegExp("\\b" + escRe(w.en) + "\\b", "i"));
+      if (!m) m = w.eg.match(new RegExp("\\b" + escRe(w.en) + "(?:s|es|ed|ing)?\\b", "i"));
+      if (m) {
+        target = m[0];
+        before = w.eg.slice(0, m.index);
+        after = w.eg.slice(m.index + m[0].length);
+        hasSentence = true;
+      }
+    }
+    const plen = target.length >= 4 ? 2 : 1;
+    const prefix = target.slice(0, plen);
+    const mask = prefix + "_".repeat(Math.max(1, target.length - plen));
+    return { kind: "cloze", w: w, target: target, prefix: prefix, mask: mask, before: before, after: after, hasSentence: hasSentence, retry: !!retry, tries: tries || 0 };
   }
   function startQuiz(scope) {
     clearQuizTimer();
-    const pool = scope === "mixed" ? all : inSec(prefs.sec);
-    if (!pool.length || all.length < 2) return;
-    quiz = { scope: scope, qs: shuffled(pool).map(buildQ), i: 0, score: 0, wrong: [], picked: null };
+    const kind = prefs.qtype;
+    let pool = scope === "mixed" ? all : inSec(prefs.sec);
+    if (kind === "cloze") pool = pool.filter(isClozeWord);
+    if (kind === "mc" && (!pool.length || all.length < 2)) return;
+    if (kind === "cloze" && !pool.length) return;
+    const qs = shuffled(pool).map((w) => kind === "cloze" ? buildClozeQ(w, false, 0) : buildQ(w, false, 0));
+    quiz = { scope: scope, kind: kind, total: pool.length, qs: qs, i: 0, score: 0, wrong: [], picked: null, typed: "", right: null };
     renderQuiz();
   }
   function renderQuiz() {
     builtList = false;
     const m = $("main");
     if (!quiz) {
-      const n = inSec(prefs.sec).length, ok = all.length >= 2;
-      m.innerHTML = '<div class="qstart"><p>So\'zning ma\'nosini 4 ta variantdan toping. Bo\'limdagi barcha so\'zlar aralashtirilgan tartibda chiqadi. Xato qilgan so\'zlaringiz avtomatik «Qiyinlari» ga tushadi.</p>' +
-        '<button class="btn-main" data-act="start" data-v="section"' + (n && ok ? "" : " disabled") + ">" + esc(secName(prefs.sec)) + " bo'limidan test (" + n + " so'z)</button>" +
-        '<button class="btn-ghost" data-act="start" data-v="mixed"' + (ok ? "" : " disabled") + ">Aralash test (hamma bo'limlar, " + all.length + " so'z)</button>" +
-        (ok ? "" : '<p class="qnote">Test uchun kamida 2 ta so\'z kerak.</p>') + "</div>";
+      const kind = prefs.qtype;
+      const secPool = inSec(prefs.sec), allPool = all;
+      const n = kind === "cloze" ? secPool.filter(isClozeWord).length : secPool.length;
+      const tot = kind === "cloze" ? allPool.filter(isClozeWord).length : allPool.length;
+      const secOk = kind === "cloze" ? n >= 1 : (n >= 1 && allPool.length >= 2);
+      const mixOk = kind === "cloze" ? tot >= 1 : allPool.length >= 2;
+      const desc = kind === "cloze"
+        ? "Gap ichidagi so'zni bosh harflariga qarab yozing. Xato qilganingiz 3 savoldan keyin qayta chiqadi."
+        : "So'zning ma'nosini 4 ta variantdan toping. Xato qilganingiz 3 savoldan keyin qayta chiqadi va «Qiyinlari» ga tushadi.";
+      let note = "";
+      if (kind === "cloze" && !n) note = '<p class="qnote">Bo\'shliqni to\'ldirish alohida so\'zlar uchun ishlaydi (masalan, Reading).</p>';
+      else if (kind === "mc" && allPool.length < 2) note = '<p class="qnote">Test uchun kamida 2 ta so\'z kerak.</p>';
+      m.innerHTML = '<div class="qstart">' +
+        '<div class="qmode" role="group" aria-label="Test turi">' +
+          '<button type="button" data-act="qtype" data-v="mc" aria-pressed="' + (kind === "mc") + '">4 variant</button>' +
+          '<button type="button" data-act="qtype" data-v="cloze" aria-pressed="' + (kind === "cloze") + '">Bo\'shliqni to\'ldirish</button>' +
+        '</div>' +
+        '<p>' + desc + "</p>" +
+        '<button class="btn-main" data-act="start" data-v="section"' + (secOk ? "" : " disabled") + ">" + esc(secName(prefs.sec)) + " bo'limidan test (" + n + " so'z)</button>" +
+        '<button class="btn-ghost" data-act="start" data-v="mixed"' + (mixOk ? "" : " disabled") + ">Aralash test (hamma bo'limlar, " + tot + " so'z)</button>" +
+        note + "</div>";
       return;
     }
     if (quiz.i >= quiz.qs.length) {
-      const total = quiz.qs.length, pct = Math.round((quiz.score / total) * 100);
+      const total = quiz.total, pct = Math.round((quiz.score / total) * 100);
       const msg = pct >= 80 ? "Juda yaxshi natija." : pct >= 50 ? "Yomon emas, yana bir mashq qiling." : "Ko'proq mashq kerak, kartalarda takrorlang.";
       const wl = quiz.wrong.length
         ? "<p>Xato qilganlaringiz («Qiyinlari» ga qo'shildi):</p><ul class=\"wronglist\">" + quiz.wrong.map((w) => "<li><b>" + esc(w.en) + "</b> — " + esc(w.uz) + "</li>").join("") + "</ul>"
@@ -1906,35 +1960,86 @@
         '<button class="btn-main" data-act="qagain">Qayta test</button><button class="btn-ghost" data-act="qback">Kartalarga qaytish</button>';
       return;
     }
-    const q = quiz.qs[quiz.i], answered = quiz.picked !== null, last = quiz.i === quiz.qs.length - 1;
+    const q = quiz.qs[quiz.i], last = quiz.i === quiz.qs.length - 1;
+    const retryTop = q.retry ? '<span class="retry-badge">Qayta · </span>' : "";
+    if (q.kind === "cloze") {
+      const answered = quiz.right !== null;
+      const blankCls = "blank" + (answered ? (quiz.right ? " right" : " wrong") : "");
+      const blankTxt = answered ? q.target : q.mask;
+      const blankSpan = '<span class="' + blankCls + '">' + esc(blankTxt) + "</span>";
+      const sentHTML = q.hasSentence ? esc(q.before) + blankSpan + esc(q.after) : blankSpan;
+      let ctrlHTML = "";
+      if (!answered) {
+        ctrlHTML = '<form id="clozeForm" class="cloze-form">' +
+          '<input id="clozeIn" class="cloze-in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(q.prefix) + '" placeholder="' + esc(q.mask) + '" aria-label="So\'zni kiriting">' +
+          '<div class="cloze-btns"><button type="button" class="btn-ghost" data-act="cskip">Bilmadim</button><button type="submit" class="btn-main">Tekshirish</button></div>' +
+          "</form>";
+      } else if (!quiz.right) {
+        ctrlHTML = '<input class="cloze-in wrong" disabled value="' + esc(quiz.typed || "—") + '" aria-label="Javob">' +
+          '<p class="qnote">To\'g\'ri javob: <b>' + esc(q.target) + "</b>" + (q.tries < 2 ? " · 3 savoldan keyin qayta chiqadi" : "") + "</p>" +
+          '<button class="btn-main" data-act="qnext">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>";
+      } else {
+        ctrlHTML = '<input class="cloze-in right" disabled value="' + esc(q.target) + '" aria-label="Javob">';
+      }
+      m.innerHTML = '<div class="qtop"><span>' + retryTop + "Savol " + (quiz.i + 1) + " / " + quiz.qs.length + "</span><span>To'g'ri: " + quiz.score + "</span></div>" +
+        '<div class="qcard"><div class="tag">' + (q.retry ? "Qayta" : "Bo'shliqni to'ldirish") + " · " + esc(secName(q.w.sec)) + "</div>" +
+        '<div class="cloze-eg">' + sentHTML + '</div><div class="cloze-uz">' + esc(q.w.uz) + "</div></div>" + ctrlHTML;
+      if (!answered) {
+        $("clozeForm").addEventListener("submit", (e) => { e.preventDefault(); submitCloze($("clozeIn").value, false); });
+        const inp = $("clozeIn");
+        inp.focus();
+        try { inp.setSelectionRange(q.prefix.length, q.prefix.length); } catch (e) {}
+      }
+      return;
+    }
+    const answered = quiz.picked !== null;
     const pickedRight = answered && q.opts[quiz.picked] === q.correct;
-    m.innerHTML = '<div class="qtop"><span>Savol ' + (quiz.i + 1) + " / " + quiz.qs.length + "</span><span>To'g'ri: " + quiz.score + "</span></div>" +
-      '<div class="qcard"><div class="tag">' + (prefs.reverse ? "O'zbekcha" : "English") + " · " + esc(secName(q.w.sec)) + '</div><div class="word">' + esc(q.prompt) + "</div></div>" +
+    m.innerHTML = '<div class="qtop"><span>' + retryTop + "Savol " + (quiz.i + 1) + " / " + quiz.qs.length + "</span><span>To'g'ri: " + quiz.score + "</span></div>" +
+      '<div class="qcard"><div class="tag">' + (q.retry ? "Qayta · " : "") + (prefs.reverse ? "O'zbekcha" : "English") + " · " + esc(secName(q.w.sec)) + '</div><div class="word">' + esc(q.prompt) + "</div></div>" +
       '<div class="opts">' + q.opts.map((o, i) => {
         let cls = "opt";
         if (answered) { if (o === q.correct) cls += " right"; else if (i === quiz.picked) cls += " wrong"; }
         return '<button class="' + cls + '" data-act="opt" data-v="' + i + '"' + (answered ? " disabled" : "") + ">" + esc(o) + "</button>";
       }).join("") + "</div>" +
-      (answered && !pickedRight ? (q.w.eg ? '<p class="qnote">' + esc(q.w.eg) + "</p>" : "") + '<button class="btn-main" data-act="qnext">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>" : "");
+      (answered && !pickedRight ? '<p class="qnote">' + (q.w.eg ? esc(q.w.eg) : "") + (q.tries < 2 ? (q.w.eg ? " · " : "") + "3 savoldan keyin qayta chiqadi" : "") + '</p><button class="btn-main" data-act="qnext">' + (last ? "Natijani ko'rish" : "Keyingi") + "</button>" : "");
   }
-  function answer(i) {
-    if (!quiz || quiz.picked !== null) return;
-    clearQuizTimer();
-    const idx = quiz.i, q = quiz.qs[idx], right = q.opts[i] === q.correct;
-    quiz.picked = i;
+  function recordQuizResult(right, idx, q) {
     if (right) {
-      quiz.score++;
+      if (!q.retry) quiz.score++;
     } else {
-      quiz.wrong.push(q.w); marks[keyOf(q.w)] = "learn"; saveStatus();
+      if (!quiz.wrong.some((x) => keyOf(x) === keyOf(q.w))) quiz.wrong.push(q.w);
+      marks[keyOf(q.w)] = "learn"; saveStatus();
+      if (q.tries < 2) {
+        const retryQ = q.kind === "cloze" ? buildClozeQ(q.w, true, q.tries + 1) : buildQ(q.w, true, q.tries + 1);
+        quiz.qs.splice(Math.min(idx + 3, quiz.qs.length), 0, retryQ);
+      }
     }
     renderHeader(); renderSections(); renderQuiz();
     if (right) {
       quizTimer = setTimeout(() => {
         quizTimer = null;
         if (!quiz || quiz.i !== idx || prefs.tab !== "test") return;
-        quiz.i++; quiz.picked = null; renderQuiz();
+        quiz.i++; quiz.picked = null; quiz.right = null; quiz.typed = ""; renderQuiz();
       }, 450);
     }
+  }
+  function answer(i) {
+    if (!quiz || quiz.picked !== null) return;
+    clearQuizTimer();
+    const idx = quiz.i, q = quiz.qs[idx], right = q.opts[i] === q.correct;
+    quiz.picked = i;
+    recordQuizResult(right, idx, q);
+  }
+  function submitCloze(raw, skipped) {
+    if (!quiz || quiz.right !== null) return;
+    clearQuizTimer();
+    const idx = quiz.i, q = quiz.qs[idx];
+    const v = String(raw || "").trim().toLowerCase();
+    const tLow = q.target.toLowerCase(), enLow = q.w.en.toLowerCase(), pLow = q.prefix.toLowerCase();
+    const isRight = !skipped && v.length > 0 && (v === tLow || v === enLow || (pLow + v) === tLow || (pLow + v) === enLow);
+    quiz.typed = skipped ? "" : String(raw || "").trim();
+    quiz.right = isRight;
+    recordQuizResult(isRight, idx, q);
   }
 
   /* ---------- main render ---------- */
@@ -1953,6 +2058,11 @@
     renderHeader(); renderSections(); renderTabs();
     if ((prefs.filter === "learn" && s !== "learn") || (prefs.filter === "know" && s !== "know")) {
       order.splice(cur, 1); if (cur >= order.length) cur = 0; revealed = false; renderCard();
+    } else if (s === "learn" && order.length > 2) {
+      const item = order.splice(cur, 1)[0];
+      if (cur >= order.length) cur = 0;
+      order.splice(Math.min(cur + 3, order.length), 0, item);
+      revealed = false; renderCard(); toast("3 ta kartadan keyin qayta chiqadi");
     } else go(1);
   }
   function toast(msg) {
@@ -2011,9 +2121,11 @@
         if (delArm !== i) { delArm = i; renderRows(); setTimeout(() => { if (delArm === i) { delArm = -1; if (prefs.tab === "list" && builtList) renderRows(); } }, 3000); break; }
         clearQuizTimer(); delArm = -1; custom.splice(i, 1); store.set("lc_custom", custom); rebuildAll(); quiz = null; rebuildOrder(); renderAll(); break;
       }
+      case "qtype": clearQuizTimer(); prefs.qtype = d.v; quiz = null; savePrefs(); renderQuiz(); break;
       case "start": startQuiz(d.v); break;
       case "opt": answer(+d.v); break;
-      case "qnext": clearQuizTimer(); quiz.i++; quiz.picked = null; renderQuiz(); break;
+      case "cskip": submitCloze("", true); break;
+      case "qnext": clearQuizTimer(); quiz.i++; quiz.picked = null; quiz.right = null; quiz.typed = ""; renderQuiz(); break;
       case "qagain": startQuiz(quiz ? quiz.scope : "section"); break;
       case "qback": clearQuizTimer(); quiz = null; prefs.tab = "cards"; savePrefs(); rebuildOrder(); renderAll(); break;
       case "add": openAdd(); break;
@@ -2041,6 +2153,9 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { if (!$("addOverlay").hidden) closeAdd(); else closePops(); return; }
     const tag = (e.target.tagName || "").toLowerCase();
+    if (e.key === "Enter" && prefs.tab === "test" && quiz && quiz.right === false && $("addOverlay").hidden) {
+      e.preventDefault(); clearQuizTimer(); quiz.i++; quiz.picked = null; quiz.right = null; quiz.typed = ""; renderQuiz(); return;
+    }
     if (tag === "input" || tag === "select" || tag === "textarea" || !$("addOverlay").hidden || prefs.tab !== "cards") return;
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
